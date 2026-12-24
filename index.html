@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Table Turn — Reservations & Waitlist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Karla:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Karla,sans-serif;background:#f7eedd;color:#2b2118}
+:root{--wine:#5c1a24;--wine2:#7a2432;--cream:#f7eedd;--paper:#fffaf0;--brass:#b9975b;--ink:#2b2118;--mut:#7a6a58;--green:#3f6b4f}
+header{background:var(--wine);color:var(--cream);padding:18px clamp(16px,4vw,48px);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-family:Fraunces,serif;font-size:30px;font-weight:700}.logo i{color:var(--brass)}
+.tag{font-size:13px;opacity:.85;max-width:420px;text-align:right}
+.hero{padding:28px clamp(16px,4vw,48px) 6px;display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+h1{font-family:Fraunces,serif;font-size:clamp(34px,5vw,58px);line-height:1.02;margin:0;max-width:620px}
+h1 em{color:var(--wine2)}
+.note{color:var(--mut);max-width:340px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#e2d3b8;border:1px solid #e2d3b8;margin:22px clamp(16px,4vw,48px)}
+.stat{background:var(--paper);padding:16px}.stat b{font-family:Fraunces,serif;font-size:30px;color:var(--wine);display:block}.stat span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+main{display:grid;grid-template-columns:1.55fr .95fr;gap:22px;padding:6px clamp(16px,4vw,48px) 34px;align-items:start}
+.panel{background:var(--paper);border:1px solid #e2d3b8;padding:20px}
+.panel h2{font-family:Fraunces,serif;margin:0 0 4px;font-size:24px}.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.zones{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.zone{border:1px solid var(--brass);background:transparent;padding:7px 14px;border-radius:999px;font-weight:700}
+.zone.on{background:var(--wine);color:#fff;border-color:var(--wine)}
+.floor{position:relative;height:430px;background:repeating-linear-gradient(90deg,#f1e4c9 0 46px,#eadbbd 46px 47px),repeating-linear-gradient(0deg,#f1e4c9 0 46px,#eadbbd 46px 47px);border:2px solid #cbb27f;overflow:hidden}
+.area{position:absolute;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9a7f4f;font-weight:800}
+.bar{position:absolute;left:0;top:0;bottom:0;width:54px;background:var(--wine);color:#f7eedd;writing-mode:vertical-rl;display:grid;place-items:center;letter-spacing:.3em;font-size:12px}
+.window{position:absolute;top:0;left:54px;right:0;height:22px;background:repeating-linear-gradient(90deg,#d9c48f 0 60px,#b9975b 60px 64px)}
+.tbl{position:absolute;transform:translate(-50%,-50%);border:2px solid var(--brass);background:#fffdf6;color:var(--ink);font-weight:800;display:grid;place-items:center;text-align:center;line-height:1.1;padding:4px;transition:.15s}
+.tbl small{font-weight:600;color:var(--mut);font-size:10px}
+.tbl.round{border-radius:50%}.tbl.sq{border-radius:8px}.tbl.booth{border-radius:14px 14px 4px 4px;background:#ead9b8}
+.tbl:hover{transform:translate(-50%,-50%) scale(1.06)}
+.tbl.sel{background:var(--wine);color:#fff;border-color:var(--wine)}.tbl.sel small{color:#f0d9a8}
+.tbl.taken{background:#d8cbb2;color:#8a7a63;border-color:#c4b28d;cursor:not-allowed;text-decoration:line-through}
+.tbl.dim{opacity:.28}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:12px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+label{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);display:block;margin:14px 0 6px}
+input,select{width:100%;padding:11px 12px;border:1px solid #cbb27f;background:#fff;font:inherit;border-radius:4px}
+.stepper{display:flex;align-items:center;gap:12px}.stepper button{width:40px;height:40px;border-radius:50%;border:1px solid var(--brass);background:#fff;font-size:20px;font-weight:800}
+.stepper b{font-family:Fraunces,serif;font-size:26px;min-width:70px;text-align:center}
+.times{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.time{padding:9px 2px;border:1px solid #cbb27f;background:#fff;font-weight:700;border-radius:4px}
+.time.on{background:var(--wine);color:#fff}.time:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.cta{width:100%;margin-top:18px;background:var(--wine);color:#fff;border:0;padding:15px;font-weight:800;font-size:16px;border-radius:4px}
+.cta:hover{background:var(--wine2)}
+.ghost{width:100%;margin-top:9px;background:transparent;border:1px solid var(--wine);color:var(--wine);padding:12px;font-weight:800;border-radius:4px}
+.msg{margin-top:14px;padding:13px 15px;background:#eef3ea;border-left:4px solid var(--green);line-height:1.5;display:none}
+.msg.show{display:block}.msg b{color:var(--green)}
+.queue{list-style:none;margin:0;padding:0}
+.queue li{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px dashed #d9c48f;align-items:center}
+.queue .pos{font-family:Fraunces,serif;font-size:20px;color:var(--wine);width:30px}
+.queue .who{flex:1}.queue small{color:var(--mut);display:block}
+.pill{background:#f3e3bd;color:#7a5a1e;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+.seat{background:var(--green);color:#fff;border:0;padding:7px 12px;border-radius:4px;font-weight:800}
+.wide{grid-column:1/-1}
+.bars{display:grid;gap:9px;margin-top:6px}
+.bar-row{display:grid;grid-template-columns:110px 1fr 52px;gap:10px;align-items:center;font-size:13px}
+.track{height:12px;background:#efe2c6}.fill{height:100%;background:var(--brass);transition:width .5s}
+footer{background:var(--wine);color:#f7eedd;padding:26px clamp(16px,4vw,48px);line-height:1.7;font-size:14px}
+footer a{color:#f0d9a8}
+@media(max-width:900px){main{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.floor{height:380px}.tag{text-align:left}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="logo">Table <i>Turn</i></div><div class="tag">Reservations and waitlist for a busy dining room. Concept demo — all guests, tables and times are simulated.</div></header>
+<section class="hero"><h1>Pick your table off the floor, <em>not off a list.</em></h1>
+<p class="note">Tap a table on the plan, choose party size and time, and book it. When the room is full, join the waitlist and watch your place move up.</p></section>
+
+<section class="stats" aria-label="Tonight at a glance">
+<div class="stat"><b id="sOcc">—</b><span>Tables occupied</span></div>
+<div class="stat"><b id="sCovers">—</b><span>Covers booked</span></div>
+<div class="stat"><b id="sWait">—</b><span>Average wait</span></div>
+<div class="stat"><b id="sTurn">—</b><span>Average turn time</span></div>
+</section>
+
+<main>
+<section class="panel">
+<h2>The dining room</h2><p class="sub">Simulated floor plan for tonight's service. Tables that fit your party stay bright.</p>
+<div class="zones" id="zones"></div>
+<div class="floor" id="floor"><div class="bar">BAR</div><div class="window"></div>
+<span class="area" style="left:70px;top:32px">Window</span><span class="area" style="right:16px;top:32px">Patio door</span>
+<span class="area" style="left:70px;bottom:12px">Booths</span><span class="area" style="right:16px;bottom:12px">Kitchen pass</span></div>
+<div class="legend"><span><i class="dot" style="background:#fffdf6;border:2px solid #b9975b"></i>Available</span>
+<span><i class="dot" style="background:#5c1a24"></i>Your pick</span>
+<span><i class="dot" style="background:#d8cbb2"></i>Taken</span><span id="selInfo">No table picked yet.</span></div>
+</section>
+
+<aside class="panel">
+<h2>Book it</h2><p class="sub">One table, one time, one name. That is the whole form.</p>
+<label>Party size</label>
+<div class="stepper"><button id="minus" aria-label="Fewer guests">−</button><b id="party">2 guests</b><button id="plus" aria-label="More guests">+</button></div>
+<label>Time tonight</label><div class="times" id="times"></div>
+<label for="name">Name for the booking</label><input id="name" placeholder="e.g. Alex Morgan" autocomplete="name">
+<label for="occ">Occasion (optional)</label>
+<select id="occ"><option>Just dinner</option><option>Birthday</option><option>Anniversary</option><option>Business</option><option>Date night</option></select>
+<button class="cta" id="book">Book this table</button>
+<button class="ghost" id="joinWait">No table fits — join the waitlist</button>
+<div class="msg" id="msg" role="status"></div>
+</aside>
+
+<section class="panel">
+<h2>Waitlist</h2><p class="sub">Estimated waits update as tables turn. Seat the next party to see the queue move.</p>
+<ul class="queue" id="queue"></ul>
+<button class="ghost" id="advance">Simulate 10 minutes passing</button>
+</section>
+
+<section class="panel">
+<h2>Turn times by zone</h2><p class="sub">How long tables stay occupied, simulated from tonight's service.</p>
+<div class="bars" id="bars"></div>
+<p class="sub" style="margin-top:14px" id="insight"></p>
+</section>
+</main>
+
+<footer>Built by Zulfiqar Ali · Portfolio: <a href="https://zulfiqarali.tech">zulfiqarali.tech</a> · <a href="mailto:contact.zulfi3402135@icloud.com">contact.zulfi3402135@icloud.com</a><br>
+Fixed price agreed before work. Concept demo — all data on this page is simulated.</footer>
+
+<script>
+const tables=[
+{id:'W1',zone:'Window',seats:2,x:18,y:22,shape:'round',taken:false},{id:'W2',zone:'Window',seats:2,x:34,y:20,shape:'round',taken:true},
+{id:'W3',zone:'Window',seats:4,x:52,y:21,shape:'sq',taken:false},{id:'W4',zone:'Window',seats:2,x:70,y:20,shape:'round',taken:false},
+{id:'W5',zone:'Window',seats:4,x:88,y:22,shape:'sq',taken:true},
+{id:'M1',zone:'Main',seats:4,x:26,y:46,shape:'sq',taken:false},{id:'M2',zone:'Main',seats:6,x:46,y:45,shape:'sq',taken:false},
+{id:'M3',zone:'Main',seats:2,x:64,y:46,shape:'round',taken:true},{id:'M4',zone:'Main',seats:4,x:82,y:45,shape:'sq',taken:false},
+{id:'B1',zone:'Booths',seats:4,x:24,y:76,shape:'booth',taken:false},{id:'B2',zone:'Booths',seats:6,x:45,y:77,shape:'booth',taken:true},
+{id:'B3',zone:'Booths',seats:4,x:66,y:76,shape:'booth',taken:false},{id:'P1',zone:'Patio',seats:8,x:87,y:74,shape:'sq',taken:false}];
+let party=2,sel=null,time=null,zone='All',covers=64,turns=[72,84,91,68,79];
+let wait=[{name:'R. Chen',size:2,wait:8},{name:'M. Okafor',size:4,wait:18},{name:'J. Lindqvist',size:2,wait:26},{name:'S. Patel',size:6,wait:38}];
+const $=id=>document.getElementById(id);
+['All','Window','Main','Booths','Patio'].forEach(z=>{const b=document.createElement('button');b.className='zone'+(z==='All'?' on':'');b.textContent=z;
+b.onclick=()=>{zone=z;document.querySelectorAll('.zone').forEach(x=>x.classList.toggle('on',x===b));render()};$('zones').appendChild(b)});
+['17:30','18:00','18:30','19:00','19:30','20:00','20:30','21:00'].forEach((t,i)=>{const b=document.createElement('button');b.className='time';b.textContent=t;
+if(i===3||i===4){b.disabled=true;b.title='Fully booked'} b.onclick=()=>{time=t;document.querySelectorAll('.time').forEach(x=>x.classList.toggle('on',x===b))};$('times').appendChild(b)});
+function fits(t){return !t.taken&&t.seats>=party&&(zone==='All'||t.zone===zone)}
+function render(){
+ document.querySelectorAll('.tbl').forEach(e=>e.remove());
+ tables.forEach(t=>{const b=document.createElement('button');const s=t.seats>=6?74:t.seats>=4?62:50;
+  b.className='tbl '+t.shape+(t.taken?' taken':'')+(sel===t?' sel':'')+(!fits(t)&&!t.taken&&sel!==t?' dim':'');
+  b.style.cssText=`left:${t.x}%;top:${t.y}%;width:${s}px;height:${s}px`;
+  b.innerHTML=`${t.id}<small>${t.taken?'taken':t.seats+' seats'}</small>`;
+  b.setAttribute('aria-label',`Table ${t.id}, ${t.zone}, ${t.seats} seats${t.taken?', taken':''}`);
+  b.onclick=()=>{if(t.taken)return show(`Table ${t.id} is already taken tonight. Pick a bright table instead.`);
+   if(t.seats<party)return show(`Table ${t.id} seats ${t.seats} — too small for ${party} guests. It stays dimmed for a reason.`);
+   sel=t;$('selInfo').textContent=`Picked: table ${t.id} · ${t.zone} · seats ${t.seats}.`;render()};
+  $('floor').appendChild(b)});
+ const occ=tables.filter(t=>t.taken).length;
+ $('sOcc').textContent=occ+' / '+tables.length; $('sCovers').textContent=covers;
+ $('sWait').textContent=wait.length?Math.round(wait.reduce((a,w)=>a+w.wait,0)/wait.length)+' min':'0 min';
+ $('sTurn').textContent=Math.round(turns.reduce((a,b)=>a+b,0)/turns.length)+' min';
+ $('queue').innerHTML=wait.length?wait.map((w,i)=>`<li><span class="pos">${i+1}</span><span class="who"><b>${w.name}</b><small>Party of ${w.size}</small></span><span class="pill">~${w.wait} min</span>${i===0?'<button class="seat" id="seatNext">Seat now</button>':''}</li>`).join(''):'<li>No one is waiting. The room is yours.</li>';
+ const sn=$('seatNext'); if(sn)sn.onclick=()=>{const w=wait.shift();covers+=w.size;turns.push(65+Math.round(Math.random()*35));
+   wait.forEach(x=>x.wait=Math.max(4,x.wait-9));show(`<b>${w.name}</b> (party of ${w.size}) seated. Everyone else just moved up.`);render()};
+ const zones=[['Window',68],['Main',82],['Booths',94],['Patio',76]];
+ $('bars').innerHTML=zones.map(([z,v])=>`<div class="bar-row"><span>${z}</span><div class="track"><div class="fill" style="width:${v}%"></div></div><b>${v} min</b></div>`).join('');
+ $('insight').textContent='Booths turn slowest — guests linger there. The waitlist estimate weights booths at 94 minutes, window tables at 68.';
+}
+function show(html){const m=$('msg');m.innerHTML=html;m.classList.add('show')}
+$('minus').onclick=()=>{party=Math.max(1,party-1);upd()};$('plus').onclick=()=>{party=Math.min(8,party+1);upd()};
+function upd(){$('party').textContent=party+(party===1?' guest':' guests');if(sel&&sel.seats<party){sel=null;$('selInfo').textContent='No table picked yet.'}render()}
+$('book').onclick=()=>{const name=$('name').value.trim();
+ if(!sel)return show('Pick a bright table on the floor plan first — that is the whole point of the map.');
+ if(!time)return show('Choose a time. The crossed-out ones are fully booked.');
+ if(!name)return show('Add a name for the booking so the host can greet you.');
+ sel.taken=true;covers+=party;const code='TT-'+Math.random().toString(36).slice(2,7).toUpperCase();
+ show(`<b>Booked.</b> Table ${sel.id} (${sel.zone}) for ${party} at ${time}, under ${name}. Occasion noted: ${$('occ').value}. Confirmation <b>${code}</b> — simulated, no real reservation was made.`);
+ sel=null;$('selInfo').textContent='No table picked yet.';render()};
+$('joinWait').onclick=()=>{const name=$('name').value.trim()||'Walk-in guest';
+ const est=wait.length?wait[wait.length-1].wait+10:6;wait.push({name,size:party,wait:est});
+ show(`<b>On the list.</b> ${name}, party of ${party} — position ${wait.length}, estimated wait about ${est} minutes. Simulated queue.`);render()};
+$('advance').onclick=()=>{wait.forEach(w=>w.wait=Math.max(2,w.wait-10));
+ if(wait.length&&wait[0].wait<=4){const w=wait.shift();covers+=w.size;show(`Ten minutes passed. <b>${w.name}</b> got a table; the queue shuffled up.`)}
+ else show('Ten minutes passed. Waits came down across the queue.');render()};
+render();
+</script></body></html>
